@@ -768,7 +768,9 @@ def auto_plan(P):
     if mode != "off" and maxn > 1:
         for p in (["artist", "any"] if mode == "any" else ["artist"]):
             for b in sorted([b for b in bins if len(b) == 1 and b[0]["pair"]], key=bdur):
-                if b not in bins:
+                # skip bins already merged away, or that took a partner earlier in this pass
+                # (moving their first unit would silently drop the partner from the plan)
+                if len(b) != 1 or not any(x is b for x in bins):
                     continue
                 u = b[0]
                 cands = [t for t in bins if t is not b and len(t) < maxn and all(x["pair"] for x in t)
@@ -779,7 +781,7 @@ def auto_plan(P):
                     yr = lambda x: x["key"][1] if x["key"][1] != 9999 else 0
                     t = min(cands, key=lambda c: (min(abs(yr(x) - yr(u)) for x in c), -bdur(c)))
                     t.append(u)
-                    bins.remove(b)
+                    bins[:] = [x for x in bins if x is not b]
     for b in bins:
         b.sort(key=lambda u: u["key"])
     bins.sort(key=lambda b: b[0]["key"])
