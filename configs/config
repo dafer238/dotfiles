@@ -14,14 +14,14 @@ theme = Gruvbox Dark
 
 # Font settings
 font-family = "CaskaydiaCove Nerd Font Mono"
-font-size = 15.0
+font-size = 16.0
 
 # Window behavior
 background-opacity = 0.80  
-# window-decoration = "none"   
+window-decoration = "none"
 
 # fullscreen = true
-# maximize = true
+maximize = true
 
 window-padding-balance = true
 window-padding-x = 0
