@@ -23,8 +23,15 @@ window-decoration = "none"
 # fullscreen = true
 maximize = true
 
+# The grid is a whole number of cells, so a window that isn't an exact
+# multiple of the cell size leaves leftover pixels as padding. At 2560px
+# wide with 13px cells: 196 cols = 2548px, 12px left over (6px per side
+# with balance). Paint that padding with the nearest cell's background so
+# full-width colored rows (tmux status bar, nvim statusline) reach the edge.
+# Use "extend-always" to skip Ghostty's heuristics if a row still shows a gap.
 window-padding-balance = true
 window-padding-x = 0
 window-padding-y = 0
+window-padding-color = extend
 
 confirm-close-surface = false
