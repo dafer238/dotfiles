@@ -169,6 +169,15 @@ IF EXIST "%DOTFILES_DIR%\ghostty" (
     )
 )
 
+REM sioyek config + inverse search script (logic lives in setup_sioyek.ps1:
+REM prefs_user.config is a template and scoop hard-links the config files)
+echo DEBUG: Checking existence of "%DOTFILES_DIR%\sioyek"
+IF EXIST "%DOTFILES_DIR%\sioyek" (
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\windows\setup_sioyek.ps1" -SioyekDir "%DOTFILES_DIR%\sioyek"
+) ELSE (
+    echo DEBUG: "%DOTFILES_DIR%\sioyek" does not exist
+)
+
 echo Dotfiles setup complete!
 :end
 ENDLOCAL

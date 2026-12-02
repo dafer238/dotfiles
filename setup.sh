@@ -15,6 +15,8 @@ declare -A SYMLINKS=(
     ["$DOTFILES_DIR/starship.toml"]="$HOME/.config/starship.toml"
     ["$DOTFILES_DIR/nvim"]="$HOME/.config/nvim"
     ["$DOTFILES_DIR/zed"]="$HOME/.config/zed"
+    ["$DOTFILES_DIR/sioyek/keys_user.config"]="$HOME/.config/sioyek/keys_user.config"
+    ["$DOTFILES_DIR/sioyek/sioyek-inverse-search"]="$HOME/.local/bin/sioyek-inverse-search"
 )
 
 echo "Setting up dotfiles..."
@@ -39,5 +41,24 @@ for SRC in "${!SYMLINKS[@]}"; do
     echo "Linking $SRC -> $DEST"
     ln -s "$SRC" "$DEST"
 done
+
+# sioyek prefs: generated from a template instead of symlinked. The inverse
+# search path depends on $HOME, and the library tool (scripts/library) rewrites
+# this file's shared_database_path line per machine, which would break a symlink.
+SIOYEK_TEMPLATE="$DOTFILES_DIR/sioyek/prefs_user.config"
+SIOYEK_PREFS="$HOME/.config/sioyek/prefs_user.config"
+if [ -f "$SIOYEK_TEMPLATE" ]; then
+    echo "Writing $SIOYEK_PREFS"
+    # Keep this machine's shared_database_path line, if any
+    SIOYEK_DB=$(grep -E '^[[:space:]]*shared_database_path[[:space:]]' "$SIOYEK_PREFS" 2>/dev/null | tail -n1 || true)
+    SIOYEK_CMD="$HOME/.local/bin/sioyek-inverse-search \"%1\" \"%2\""
+    TEMPLATE=$(<"$SIOYEK_TEMPLATE")
+    mkdir -p "$(dirname "$SIOYEK_PREFS")"
+    rm -f "$SIOYEK_PREFS"
+    {
+        printf '%s\n' "${TEMPLATE//@INVERSE_SEARCH_COMMAND@/"$SIOYEK_CMD"}"
+        if [ -n "$SIOYEK_DB" ]; then printf '%s\n' "$SIOYEK_DB"; fi
+    } > "$SIOYEK_PREFS"
+fi
 
 echo "Dotfiles setup complete!"
