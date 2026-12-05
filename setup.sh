@@ -12,6 +12,7 @@ declare -A SYMLINKS=(
     ["$DOTFILES_DIR/config"]="$HOME/.config/ghostty/config"
     ["$DOTFILES_DIR/.zshrc"]="$HOME/.zshrc"
     ["$DOTFILES_DIR/.tmux.conf"]="$HOME/.tmux.conf"
+    ["$DOTFILES_DIR/tmux/status.sh"]="$HOME/.config/tmux/status.sh"
     ["$DOTFILES_DIR/starship.toml"]="$HOME/.config/starship.toml"
     ["$DOTFILES_DIR/nvim"]="$HOME/.config/nvim"
     ["$DOTFILES_DIR/zed"]="$HOME/.config/zed"

@@ -36,6 +36,7 @@ bash setup.sh
 ln -sfn ~/dev/configs/config ~/.config/ghostty/config
 ln -sfn ~/dev/configs/.zshrc ~/.zshrc
 ln -sfn ~/dev/configs/.tmux.conf ~/.tmux.conf
+mkdir -p ~/.config/tmux && ln -sfn ~/dev/configs/tmux/status.sh ~/.config/tmux/status.sh
 ln -sfn ~/dev/configs/starship.toml ~/.config/starship.toml
 ln -sfn ~/dev/configs/nvim ~/.config/nvim
 ln -sfn ~/dev/configs/zed ~/.config/zed
