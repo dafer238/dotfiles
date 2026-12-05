@@ -4,7 +4,7 @@
 # load in sysfs). Called once per status-interval by #(...) in .tmux.conf.
 #
 # Output (tmux styles inline):
-#   <cpu icon> [pill bar] 12% <thermometer>48°  <ram icon> [pill bar] 50% 15.9/32GB  <gpu icon> [pill bar] 3% <thermometer>41°
+#   <cpu icon> [pill bar] 12% <thermometer>48°  <ram icon> [pill bar] 50% 15.9GB  <gpu icon> [pill bar] 3% <thermometer>41°
 # The GPU part only appears for a discrete GPU that is awake; integrated
 # graphics are never shown, and a sleeping laptop dGPU is never woken up.
 
@@ -96,10 +96,7 @@ END {
     ram = 100 * used / mem_total
     out = " 󰻠 " bar(cpu) sprintf(" %2d%%", cpu)
     if (cpu_temp != "") out = out temp(cpu_temp / 1000)
-    # GiB; the total is rounded up because the kernel reserves some RAM
-    # (a 32 GB machine reports ~31.2 GiB).
-    tot = mem_total / 1048576; tot = (tot == int(tot)) ? tot : int(tot) + 1
-    out = out "  󰍛 " bar(ram) sprintf(" %2d%% %.1f/%dGB", ram, used / 1048576, tot)
+    out = out "  󰍛 " bar(ram) sprintf(" %2d%% %.1fGB", ram, used / 1048576)  # used, in GiB
     if (gpu != "") {
         split(gpu, g, " ")
         out = out "  󰢮 " bar(g[1]) sprintf(" %2d%%", g[1])
