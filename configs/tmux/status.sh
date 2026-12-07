@@ -12,7 +12,9 @@
 # --- "status.sh battery": battery segment for status-right.
 # With several batteries (e.g. ThinkPads with BAT0 + BAT1) it shows the real
 # total: sum of the energy left / sum of the energy when full, so a big battery
-# counts more than a small one. It reads energy_* (µWh) or charge_* (µAh),
+# counts more than a small one. "full" is energy_full, the worn battery's real
+# capacity today (not energy_full_design), like KDE Plasma / UPower.
+# It reads energy_* (µWh) or charge_* (µAh),
 # falling back to capacity (%). Charging icon whenever the AC adapter is
 # plugged in; no battery (desktop) prints nothing.
 if [ "$1" = battery ]; then
