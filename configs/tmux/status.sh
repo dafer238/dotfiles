@@ -1,12 +1,47 @@
 #!/bin/sh
-# CPU / RAM / GPU segment for the tmux status bar. No plugins: everything is
-# read from /proc and /sys (plus nvidia-smi for NVIDIA cards, which expose no
-# load in sysfs). Called once per status-interval by #(...) in .tmux.conf.
+# CPU / RAM / GPU segment (and, with "battery", the battery segment) for the
+# tmux status bar. No plugins: everything is read from /proc and /sys (plus
+# nvidia-smi for NVIDIA cards, which expose no load in sysfs). Called once per
+# status-interval by #(...) in .tmux.conf.
 #
 # Output (tmux styles inline):
 #   <cpu icon> [pill bar] 12% <thermometer>48°  <ram icon> [pill bar] 50% 15.9GB  <gpu icon> [pill bar] 3% <thermometer>41°
 # The GPU part only appears for a discrete GPU that is awake; integrated
 # graphics are never shown, and a sleeping laptop dGPU is never woken up.
+
+# --- "status.sh battery": battery segment for status-right.
+# With several batteries (e.g. ThinkPads with BAT0 + BAT1) it shows the real
+# total: sum of the energy left / sum of the energy when full, so a big battery
+# counts more than a small one. It reads energy_* (µWh) or charge_* (µAh),
+# falling back to capacity (%). Charging icon whenever the AC adapter is
+# plugged in; no battery (desktop) prints nothing.
+if [ "$1" = battery ]; then
+    now_sum=0 full_sum=0 discharging=
+    for b in /sys/class/power_supply/BAT*; do
+        read -r st 2>/dev/null < "$b/status" || continue
+        if read -r now 2>/dev/null < "$b/energy_now" && read -r full 2>/dev/null < "$b/energy_full"; then :
+        elif read -r now 2>/dev/null < "$b/charge_now" && read -r full 2>/dev/null < "$b/charge_full"; then :
+        elif read -r now 2>/dev/null < "$b/capacity"; then full=100
+        else continue; fi
+        now_sum=$((now_sum + now)) full_sum=$((full_sum + full))
+        [ "$st" = Discharging ] && discharging=1
+    done
+    [ "$full_sum" -gt 0 ] || exit 0
+    # Plugged in? Trust the AC adapter when there is one: with two batteries,
+    # the one not in use reports "Not charging"/"Unknown" whatever the source.
+    for p in /sys/class/power_supply/*; do
+        read -r type 2>/dev/null < "$p/type" || continue
+        [ "$type" = Mains ] || continue
+        read -r online 2>/dev/null < "$p/online" && { [ "$online" = 1 ] && discharging= || discharging=1; }
+        break
+    done
+    pct=$(((now_sum * 100 + full_sum / 2) / full_sum)); [ $pct -gt 100 ] && pct=100
+    if [ -n "$discharging" ]; then set -- 󰂎 󰁺 󰁻 󰁼 󰁽 󰁾 󰁿 󰂀 󰂁 󰂂 󰁹
+    else set -- 󰢟 󰢜 󰂆 󰂇 󰂈 󰢝 󰂉 󰢞 󰂊 󰂋 󰂅; fi
+    shift $((pct / 10))
+    echo " $1 $pct% "
+    exit 0
+fi
 
 state="${XDG_RUNTIME_DIR:-/tmp}/tmux-status.${USER:-$(id -u)}" # previous /proc/stat totals (tmpfs, in RAM)
 nv_cache="$state.nvidia"                                         # cached nvidia-smi reading
