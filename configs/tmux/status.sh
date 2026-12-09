@@ -59,7 +59,7 @@ for h in /sys/class/hwmon/hwmon*; do
     esac
 done
 
-# --- Discrete GPU: "util temp", or empty.
+# --- Discrete GPU: "util temp" (temp in °C), or empty.
 gpu=
 # NVIDIA (proprietary driver). Skip it while the card is runtime-suspended:
 # querying it would wake it and drain a laptop battery.
@@ -76,7 +76,8 @@ for d in /proc/driver/nvidia/gpus/*; do
 		END
         echo "$now $nv_util $nv_temp" > "$nv_cache"
     fi
-    [ -n "$nv_util" ] && gpu="$nv_util ${nv_temp}000"
+    # nvidia-smi gives °C, and newer drivers add decimals ("37.50"), so pass it as is.
+    [ -n "$nv_util" ] && gpu="$nv_util $nv_temp"
     break
 done
 # AMD (amdgpu). APUs use the same driver, so treat a card as discrete only if
@@ -91,7 +92,7 @@ if [ -z "$gpu" ]; then
         [ "$vram" -ge 2147483648 ] || continue
         read -r util < "$c/gpu_busy_percent"
         t=; for h in "$c"/hwmon/hwmon*; do read -r t 2>/dev/null < "$h/temp1_input"; break; done
-        gpu="$util $t"
+        gpu="$util ${t:+$((t / 1000))}" # hwmon reports millidegrees
         break
     done
 fi
@@ -113,7 +114,7 @@ function bar(p,   n, k, i, s) {
     return "#[fg=" color(p) "]" s "#[fg=#e2cca9]"
 }
 # Icons: md-thermometer, md-cpu_64_bit, md-memory, md-expansion_card.
-function temp(t) { return " #[fg=" tcolor(t) "]󰔏" sprintf("%2d", t) "°#[fg=#e2cca9]" }
+function temp(t) { return " #[fg=" tcolor(t) "]󰔏" sprintf("%2d", t + 0.5) "°#[fg=#e2cca9]" }
 FILENAME == state      { prev_total = $1; prev_idle = $2; next }
 FILENAME == "/proc/stat" && $1 == "cpu" {
     # user nice system idle iowait irq softirq steal: busy = total - (idle + iowait)
@@ -137,7 +138,7 @@ END {
     if (gpu != "") {
         split(gpu, g, " ")
         out = out "  󰢮 " bar(g[1]) sprintf(" %2d%%", g[1])
-        if (g[2] != "") out = out temp(g[2] / 1000)
+        if (g[2] != "") out = out temp(g[2])
     }
     print out " "
 }' "$state" /proc/stat /proc/meminfo
